@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find Your Surprise Gift</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #08132a;
+    }
+
+    .scene {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      user-select: none;
+      background: radial-gradient(120% 80% at 50% 100%,
+        #2a5a8f 0%, #16325c 35%, #0a1730 70%, #050b1a 100%);
+    }
+
+    .snow {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: .85;
+      background-image:
+        radial-gradient(2.5px 2.5px at 20px 30px, #fff, transparent),
+        radial-gradient(2px 2px at 120px 80px, #fff, transparent),
+        radial-gradient(2.5px 2.5px at 60px 150px, #fff, transparent),
+        radial-gradient(2px 2px at 200px 40px, #fff, transparent),
+        radial-gradient(1.8px 1.8px at 170px 170px, #fff, transparent);
+      background-size: 260px 200px;
+      animation: snowfall 11s linear infinite;
+    }
+    @keyframes snowfall {
+      from { background-position: 0 0; }
+      to   { background-position: 0 200px; }
+    }
+
+    .mountains {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 62vh;
+      z-index: 2;
+      display: block;
+    }
+
+    .trees {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .tree {
+      position: absolute;
+      width: 88px;
+      height: 120px;
+      margin-left: -44px;
+      transform: scale(var(--s, 1));
+      transform-origin: bottom center;
+    }
+
+    .tree__trunk {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 14px;
+      height: 28px;
+      margin-left: -7px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #3a2214 0%, #6b4425 45%, #8a5a33 60%, #3a2214 100%);
+      pointer-events: auto;
+    }
+
+    .tier {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(165deg, #1a7a56 0%, #0d5138 55%, #083324 100%);
+      clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .22));
+      pointer-events: auto;
+    }
+
+    .tier::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 40%;
+      background: linear-gradient(180deg,
+        rgba(255,255,255,.95) 0%,
+        rgba(255,255,255,.55) 60%,
+        rgba(255,255,255,0) 100%);
+      clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+    }
+
+    .tier--1 { width: 88px; height: 52px; bottom: 18px; }
+    .tier--2 { width: 68px; height: 48px; bottom: 42px; }
+    .tier--3 { width: 48px; height: 44px; bottom: 66px; }
+
+    .gift-holder {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 130px;
+      height: 130px;
+      margin-left: -65px;
+      margin-top: -65px;
+      z-index: 4;
+      transform: translate(0, 0) scale(1);
+      transition: transform .9s cubic-bezier(.34, 1.15, .64, 1);
+      will-change: transform;
+    }
+
+    .gift-holder.hidden {
+      transform: translate(var(--hide-x, -32vw), var(--hide-y, 38vh))
+                 scale(var(--hide-scale, .62));
+    }
+
+    .gift {
+      width: 100%; height: 100%;
+      position: relative;
+      transform-origin: 50% 100%;
+      animation: bounce 1.15s ease-in-out infinite;
+      cursor: pointer;
+    }
+
+    @keyframes bounce {
+      0%   { transform: translateY(0)     rotate(-7deg) scale(1); }
+      50%  { transform: translateY(-22px) rotate(7deg)  scale(1.03); }
+      100% { transform: translateY(0)     rotate(-7deg) scale(1); }
+    }
+
+    .gift-box {
+      position: absolute;
+      left: 0; right: 0; bottom: 0; top: 22px;
+      border-radius: 12px;
+      background: linear-gradient(155deg, #ff6b6b 0%, #e02424 45%, #a51010 100%);
+      box-shadow:
+        inset -10px -12px 24px rgba(0,0,0,.35),
+        inset 10px 10px 22px rgba(255,255,255,.22),
+        0 16px 30px rgba(0,0,0,.4);
+    }
+
+    .ribbon-v {
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 18px; margin-left: -9px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #c98a0e, #ffd55c 45%, #ffe9a8 55%, #c98a0e);
+      box-shadow: 0 0 10px rgba(0,0,0,.25);
+    }
+    .ribbon-h {
+      position: absolute;
+      left: 0; right: 0; top: 42%;
+      height: 18px; margin-top: -9px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #c98a0e, #ffd55c 45%, #ffe9a8 55%, #c98a0e);
+      box-shadow: 0 0 10px rgba(0,0,0,.25);
+    }
+
+    .gift-bow {
+      position: absolute;
+      top: 0; left: 50%;
+      width: 96px; height: 34px;
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+    .gift-bow::before,
+    .gift-bow::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 46px; height: 34px;
+      background: linear-gradient(160deg, #ffe9a8 0%, #ffd55c 40%, #c98a0e 100%);
+      border-radius: 60% 60% 40% 40%;
+      box-shadow: inset -3px -4px 8px rgba(0,0,0,.2);
+    }
+    .gift-bow::before { right: 50%; transform: rotate(-24deg); transform-origin: 100% 100%; }
+    .gift-bow::after  { left:  50%; transform: rotate( 24deg); transform-origin:   0 100%; }
+
+    .gift-bow .knot {
+      position: absolute;
+      left: 50%; bottom: -2px;
+      width: 16px; height: 16px; margin-left: -8px;
+      border-radius: 50%;
+      background: linear-gradient(160deg, #ffe9a8, #c98a0e);
+      z-index: 3;
+    }
+
+    .snowdrift {
+      position: absolute;
+      left: -5%;
+      bottom: -30px;
+      width: 110%;
+      height: max(20vh, 130px);
+      border-radius: 50% 50% 0 0 / 40px 40px 0 0;
+      background: linear-gradient(180deg, #f7fbff 0%, #dfeaf7 60%, #c9d9ec 100%);
+      box-shadow: 0 -8px 40px rgba(160, 200, 255, .35);
+      z-index: 5;
+    }
+
+    .title {
+      position: absolute;
+      top: 7vh;
+      left: 0;
+      width: 100%;
+      margin: 0;
+      padding: 0 16px;
+      text-align: center;
+      font-size: clamp(1.5rem, 4.2vw, 3.2rem);
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: .01em;
+      text-shadow:
+        0 0 18px rgba(255, 214, 120, .85),
+        0 0 40px rgba(255, 180, 60, .45),
+        0 2px 3px rgba(0, 0, 0, .6);
+      opacity: 0;
+      transform: translateY(-24px);
+      transition: opacity .7s ease, transform .7s cubic-bezier(.22, 1, .36, 1);
+      z-index: 7;
+      pointer-events: none;
+    }
+    .title.show { opacity: 1; transform: translateY(0); }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(3, 8, 20, .6);
+      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .35s ease, visibility .35s;
+    }
+    .modal.open { opacity: 1; visibility: visible; }
+
+    .modal__card {
+      position: relative;
+      width: min(440px, 100%);
+      padding: 40px 28px 30px;
+      border-radius: 20px;
+      text-align: center;
+      color: #3a2410;
+      background: linear-gradient(165deg, #fffdf6 0%, #ffe9c4 100%);
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, .55),
+        inset 0 0 0 3px rgba(255, 255, 255, .75);
+      transform: scale(.7) translateY(18px);
+      transition: transform .38s cubic-bezier(.34, 1.56, .64, 1);
+    }
+    .modal.open .modal__card { transform: scale(1) translateY(0); }
+
+    .modal__text {
+      margin: 0;
+      font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .modal__close {
+      position: absolute;
+      top: 10px; right: 12px;
+      width: 36px; height: 36px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(180, 120, 40, .15);
+      color: #7a4a10;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .modal__close:hover { background: rgba(180, 120, 40, .3); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gift { animation: none; }
+      .snow { animation: none; }
+      .gift-holder, .title, .modal, .modal__card { transition-duration: .01ms; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene" id="scene">
+    <div class="snow"></div>
+
+    <svg class="mountains" viewBox="0 0 1200 400"
+         preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="backGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#e8f2fb"/>
+          <stop offset="15%"  stop-color="#9fc0dd"/>
+          <stop offset="35%"  stop-color="#3d6188"/>
+          <stop offset="100%" stop-color="#1a3247"/>
+        </linearGradient>
+        <linearGradient id="frontGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#ffffff"/>
+          <stop offset="18%"  stop-color="#dbe9f8"/>
+          <stop offset="40%"  stop-color="#3a5a7d"/>
+          <stop offset="100%" stop-color="#12253a"/>
+        </linearGradient>
+      </defs>
+
+      <polygon fill="url(#backGrad)"
+        points="0,400 0,300 120,180 240,260 400,100 560,220
+                720,130 880,250 1040,150 1200,230 1200,400"/>
+
+      <polygon fill="url(#frontGrad)"
+        points="0,400 0,340 60,280 180,330 300,220 440,310
+                580,190 700,280 830,220 960,300 1080,240 1200,290 1200,400"/>
+    </svg>
+
+    <div class="trees" aria-hidden="true">
+      <div class="tree" style="left: 5%;  bottom: 8vh;  --s: 1.00;">
+        <div class="tree__trunk"></div>
+        <span class="tier tier--1"></span>
+        <span class="tier tier--2"></span>
+        <span class="tier tier--3"></span>
+      </div>
+      <div class="tree" style="left: 18%; bottom: 11vh; --s: 0.85;">
+        <div class="tree__trunk"></div>
+        <span class="tier tier--1"></span>
+        <span class="tier tier--2"></span>
+        <span class="tier tier--3"></span>
+      </div>
+      <div class="tree" style="left: 32%; bottom: 13vh; --s: 1.05;">
+        <div class="tree__trunk"></div>
+        <span class="tier tier--1"></span>
+        <span class="tier tier--2"></span>
+        <span class="tier tier--3"></span>
+      </div>
+      <div class="tree" style="left: 68%; bottom: 13vh; --s: 0.95;">
+        <div class="tree__trunk"></div>
+        <span class="tier tier--1"></span>
+        <span class="tier tier--2"></span>
+        <span class="tier tier--3"></span>
+      </div>
+      <div class="tree" style="left: 82%; bottom: 11vh; --s: 1.10;">
+        <div class="tree__trunk"></div>
+        <span class="tier tier--1"></span>
+        <span class="tier tier--2"></span>
+        <span class="tier tier--3"></span>
+      </div>
+      <div class="tree" style="left: 95%; bottom: 8vh;  --s: 0.80;">
+        <div class="tree__trunk"></div>
+        <span class="tier tier--1"></span>
+        <span class="tier tier--2"></span>
+        <span class="tier tier--3"></span>
+      </div>
+    </div>
+
+    <h1 class="title" id="title">Find your surprise gift</h1>
+
+    <div class="gift-holder" id="giftHolder">
+      <div class="gift" id="gift" role="button" tabindex="0" aria-label="Gift box">
+        <div class="gift-bow"><span class="knot"></span></div>
+        <div class="gift-box">
+          <span class="ribbon-v"></span>
+          <span class="ribbon-h"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="snowdrift" id="snowdrift"></div>
+  </div>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalText">
+    <div class="modal__card">
+      <button class="modal__close" id="closeBtn" aria-label="Close">×</button>
+      <p class="modal__text" id="modalText"> To me beautide girl, On this wonderfull Christmess, I give you my love ❤️ as gift 🥰. Hope you take care of this gift, Beacuse It meants a lot to me and I'm giving it to you,  beacuse you meant a lot to me 🥰❤️❤️😙</p>
+    </div>
+  </div>
+
+  <script>
+    const scene      = document.getElementById('scene');
+    const snowdrift  = document.getElementById('snowdrift');
+    const giftHolder = document.getElementById('giftHolder');
+    const gift       = document.getElementById('gift');
+    const title      = document.getElementById('title');
+    const modal      = document.getElementById('modal');
+    const closeBtn   = document.getElementById('closeBtn');
+
+    let hidden = false;
+    let hiddenAt = 0;
+
+    /* Snowdrift top-edge helper — matches the CSS elliptical border-radius */
+    function getDriftTopAt(x) {
+      const rect = snowdrift.getBoundingClientRect();
+      const cx   = rect.left + rect.width / 2;
+      const rx   = rect.width / 2;
+      const ry   = 40;
+      const dx   = (x - cx) / rx;
+
+      if (Math.abs(dx) >= 1) return rect.top + ry;
+      return rect.top + ry * (1 - Math.sqrt(1 - dx * dx));
+    }
+
+    /* ---------------------------------------------------------
+       Mountain peak spots in screen fractions.
+       Derived from the SVG's 1200×400 viewBox and its
+       `height: 62vh; bottom: 0` layout:
+
+           screenY = 0.38 + 0.62 × (viewBoxY / 400)
+           screenX = viewBoxX / 1200
+    --------------------------------------------------------- */
+    const mountainSpots = [
+      // Far-range peaks (back polygon)
+      { x: 400  / 1200, y: 0.38 + 0.62 * (100 / 400) },  // 0.3333, 0.5350
+      { x: 720  / 1200, y: 0.38 + 0.62 * (130 / 400) },  // 0.6000, 0.5815
+      { x: 1040 / 1200, y: 0.38 + 0.62 * (150 / 400) },  // 0.8667, 0.6125
+      // Near-range peaks (front polygon)
+      { x: 300  / 1200, y: 0.38 + 0.62 * (220 / 400) },  // 0.2500, 0.7210
+      { x: 580  / 1200, y: 0.38 + 0.62 * (190 / 400) },  // 0.4833, 0.6745
+      { x: 830  / 1200, y: 0.38 + 0.62 * (220 / 400) },  // 0.6917, 0.7210
+    ];
+
+    /* ---------------------------------------------------------
+       Pick a random hiding zone and position.
+       IMPORTANT: z-index values MUST be integers.
+       Non-integer values like 1.5 or 2.5 are invalid CSS
+       and get silently ignored — the gift would stay at its
+       CSS default of 4 and appear *in front of* mountains
+       and trees.
+    --------------------------------------------------------- */
+    function hideGiftRandomly() {
+      const sceneRect    = scene.getBoundingClientRect();
+      const sceneCenterX = sceneRect.left + sceneRect.width / 2;
+      const sceneCenterY = sceneRect.top  + sceneRect.height / 2;
+
+      const zones = ['drift', 'tree', 'mountain'];
+      const zone  = zones[Math.floor(Math.random() * zones.length)];
+
+      let tx, ty, scale, zIndex;
+
+      if (zone === 'drift') {
+        /* ---- Behind the snowdrift (z-index 5) ---- */
+        const x = sceneRect.left + sceneRect.width * (0.13 + Math.random() * 0.74);
+        scale = 0.55 + Math.random() * 0.15;
+
+        const driftTop    = getDriftTopAt(x);
+        const giftH       = 130 * scale;
+        const visibleFrac = 0.30 + Math.random() * 0.22;
+        const giftCenterY = driftTop + giftH * (0.5 - visibleFrac);
+
+        tx = x - sceneCenterX;
+        ty = giftCenterY - sceneCenterY;
+        zIndex = 4;                         // between trees (3) and drift (5)
+
+      } else if (zone === 'tree') {
+        /* ---- Behind one of the trees (z-index 3) ---- */
+        const trees = Array.from(document.querySelectorAll('.tree'));
+        const tree  = trees[Math.floor(Math.random() * trees.length)];
+        const treeRect = tree.getBoundingClientRect();
+
+        scale = 0.55 + Math.random() * 0.15;
+        const x = treeRect.left + treeRect.width / 2;
+        const giftCenterY = treeRect.bottom - treeRect.height * 0.40;
+
+        tx = x - sceneCenterX;
+        ty = giftCenterY - sceneCenterY;
+        zIndex = 2;                         // same as mountains → later DOM wins → in front of mountains, behind trees
+
+      } else {
+        /* ---- Behind a mountain peak (z-index 2) ---- */
+        const spot = mountainSpots[Math.floor(Math.random() * mountainSpots.length)];
+        scale = 0.55 + Math.random() * 0.15;
+
+        const x = sceneRect.left + sceneRect.width * spot.x;
+        // small downward jitter so the gift isn't always perfectly centred on the peak
+        const yJitter = Math.random() * 0.015;
+        const giftCenterY = sceneRect.top + sceneRect.height * (spot.y + yJitter);
+
+        tx = x - sceneCenterX;
+        ty = giftCenterY - sceneCenterY;
+        zIndex = 1;                         // same as snow → later DOM wins → in front of snow, behind mountains
+      }
+
+      giftHolder.style.setProperty('--hide-x',     tx.toFixed(1) + 'px');
+      giftHolder.style.setProperty('--hide-y',     ty.toFixed(1) + 'px');
+      giftHolder.style.setProperty('--hide-scale', scale.toFixed(3));
+      giftHolder.style.zIndex = zIndex;
+    }
+
+    function openModal()  { modal.classList.add('open'); }
+    function closeModal() { modal.classList.remove('open'); }
+
+    gift.addEventListener('click', () => {
+      if (!hidden) {
+        hidden = true;
+        hiddenAt = Date.now();
+        hideGiftRandomly();
+        giftHolder.classList.add('hidden');
+        setTimeout(() => title.classList.add('show'), 700);
+      } else if (Date.now() - hiddenAt > 900) {
+        openModal();
+      }
+    });
+
+    gift.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        gift.click();
+      }
+    });
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    });
+  </script>
+</body>
+</html>
