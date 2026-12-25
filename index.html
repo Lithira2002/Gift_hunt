@@ -46,6 +46,7 @@
       to   { background-position: 0 200px; }
     }
 
+    /* ---------- Mountains ---------- */
     .mountains {
       position: absolute;
       left: 0;
@@ -54,8 +55,14 @@
       height: 62vh;
       z-index: 2;
       display: block;
+      pointer-events: none;   /* SVG box no longer swallows clicks in the "sky" area */
     }
 
+    .mountains polygon {
+      pointer-events: auto;   /* only the painted mountain shapes block clicks */
+    }
+
+    /* ---------- Trees ---------- */
     .trees {
       position: absolute;
       inset: 0;
@@ -110,6 +117,7 @@
     .tier--2 { width: 68px; height: 48px; bottom: 42px; }
     .tier--3 { width: 48px; height: 44px; bottom: 66px; }
 
+    /* ---------- Gift ---------- */
     .gift-holder {
       position: absolute;
       left: 50%;
@@ -200,6 +208,7 @@
       z-index: 3;
     }
 
+    /* ---------- Snowdrift ---------- */
     .snowdrift {
       position: absolute;
       left: -5%;
@@ -212,6 +221,7 @@
       z-index: 5;
     }
 
+    /* ---------- Title ---------- */
     .title {
       position: absolute;
       top: 7vh;
@@ -236,6 +246,7 @@
     }
     .title.show { opacity: 1; transform: translateY(0); }
 
+    /* ---------- Modal ---------- */
     .modal {
       position: fixed;
       inset: 0;
@@ -412,14 +423,13 @@
       return rect.top + ry * (1 - Math.sqrt(1 - dx * dx));
     }
 
-    /* ---------------------------------------------------------
-       Mountain peak spots in screen fractions.
+    /* Mountain peak spots in screen fractions.
        Derived from the SVG's 1200×400 viewBox and its
        `height: 62vh; bottom: 0` layout:
 
            screenY = 0.38 + 0.62 × (viewBoxY / 400)
            screenX = viewBoxX / 1200
-    --------------------------------------------------------- */
+    */
     const mountainSpots = [
       // Far-range peaks (back polygon)
       { x: 400  / 1200, y: 0.38 + 0.62 * (100 / 400) },  // 0.3333, 0.5350
@@ -431,14 +441,10 @@
       { x: 830  / 1200, y: 0.38 + 0.62 * (220 / 400) },  // 0.6917, 0.7210
     ];
 
-    /* ---------------------------------------------------------
-       Pick a random hiding zone and position.
-       IMPORTANT: z-index values MUST be integers.
-       Non-integer values like 1.5 or 2.5 are invalid CSS
-       and get silently ignored — the gift would stay at its
-       CSS default of 4 and appear *in front of* mountains
-       and trees.
-    --------------------------------------------------------- */
+    /* Pick a random hiding zone and position.
+       z-index values MUST be integers — non-integer values are invalid CSS
+       and get silently ignored, which would leave the gift in front of the
+       mountains and trees. */
     function hideGiftRandomly() {
       const sceneRect    = scene.getBoundingClientRect();
       const sceneCenterX = sceneRect.left + sceneRect.width / 2;
@@ -475,7 +481,7 @@
 
         tx = x - sceneCenterX;
         ty = giftCenterY - sceneCenterY;
-        zIndex = 2;                         // same as mountains → later DOM wins → in front of mountains, behind trees
+        zIndex = 2;                         // ties with mountains → later DOM wins → in front of mountains, behind trees
 
       } else {
         /* ---- Behind a mountain peak (z-index 2) ---- */
@@ -489,7 +495,7 @@
 
         tx = x - sceneCenterX;
         ty = giftCenterY - sceneCenterY;
-        zIndex = 1;                         // same as snow → later DOM wins → in front of snow, behind mountains
+        zIndex = 1;                         // ties with snow → later DOM wins → in front of snow, behind mountains
       }
 
       giftHolder.style.setProperty('--hide-x',     tx.toFixed(1) + 'px');
